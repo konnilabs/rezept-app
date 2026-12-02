@@ -1,0 +1,22 @@
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Local dependencies and generated output (adapt after SDK import)
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.tmp/
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
