@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+.xtend-build
+.env
+.env.*
+!.env.example
+*.log
+coverage
+.cache
+.tmp
