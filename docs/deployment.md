@@ -39,12 +39,12 @@ install -m 600 deploy/plesk-nginx.conf \
 nginx -t
 ```
 
-Zertifikat mit der bestehenden Plesk-Let's-Encrypt-Erweiterung und dem bestehenden
-ACME-Kontakt ausstellen, danach HTTPS-Umleitung aktivieren:
+Zertifikat mit der bestehenden Plesk-Let's-Encrypt-Erweiterung und dem in Plesk
+hinterlegten Administratorkontakt ausstellen, danach HTTPS-Umleitung aktivieren:
 
 ```sh
 plesk bin extension --exec letsencrypt cli.php \
-  -d rezept-app.ccs-networks.de -m '<bestehender ACME-Kontakt>'
+  -d rezept-app.ccs-networks.de -m '<Plesk-Administratorkontakt>'
 plesk bin subdomain --update rezept-app -domain ccs-networks.de -ssl-redirect true
 ```
 
@@ -72,9 +72,38 @@ Die App-Shell nutzt weiterhin ihren versionierten Service Worker.
 
 ## Abnahme
 
-Die konkrete Installation, Image-ID, Zertifikatslaufzeit und Prüfresultate werden
-nach dem Deployment im Installationsbericht festgehalten. Der Browsertest gegen
-die öffentliche URL muss zusätzlich zu HTTP/TLS die fünf Bereiche und die
-PWA-/Offline-Funktion prüfen. iOS-/Android-Installation bleibt eine separate
-Geräteprüfung. Es werden keine Live-Datenquellen oder serverseitige
-Haushaltssynchronisation ergänzt.
+Am 03.12.2026 auf `ccs-networks.de` eingerichtet und gegen
+https://rezept-app.ccs-networks.de geprüft. Unveränderte Anwendungsbasis:
+`adda0f38f9872de6e95709e0419c3de24f48cf94` (App 0.1.0, XTend 0.9.0).
+Der jeweilige Deployment-Commit und Image-Tag stehen in `/srv/rezept-app/.env`
+und dem OCI-Label `org.opencontainers.image.revision` des Images.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Containerbuild | `npm ci`, `npm run check`, 9 Domänentests und `npm run build` erfolgreich. |
+| Laufzeit | nginx 1.30.8 als UID/GID 101, schreibgeschütztes Root-Dateisystem, 128 MiB Limit, Healthcheck `healthy`. Container-Shell per `docker compose exec app sh` geprüft. |
+| HTTP und HTTPS | IPv4 und IPv6 jeweils HTTP 301 nach HTTPS; HTTPS mit vertrauenswürdigem Zertifikat und `/healthz` mit HTTP 200. |
+| TLS | Let's Encrypt YR2, SAN `rezept-app.ccs-networks.de`, gültig bis 03.03.2027, 08:47:42 Uhr MEZ. In Plesk zugewiesen. |
+| Erneuerung | Bestehender aktiver `psaadm`-Cronjob führt SSL It! `keep-secured.php` stündlich zur Minute 27 aus; Cron läuft. |
+| Öffentlicher Browsertest | Alle 4 bestehenden Abläufe mit Node 24.22.3, Playwright 1.62.1 und Chromium 158.0.8127.88 bestanden. Fünf Bereiche in drei Ansichtsgrößen, Manifest/Installierbarkeit, Profilkonflikte, Teilkauf, Offline-Neustart, Kochabschluss und konkurrierende Tabs. |
+
+Die Browserprüfung verwendet frische temporäre Chromium-Profile, da private
+Kontexte eine PWA-Installation mit `in-incognito` blockieren. iOS-/Android-
+Installation bleibt eine separate Geräteprüfung. Es werden keine Live-
+Datenquellen oder serverseitige Haushaltssynchronisation ergänzt.
+
+SSL It! erneuert die zugewiesenen Let's-Encrypt-Zertifikate über den vorhandenen
+Task; Ablauf und Task sind in der [Plesk-Betriebsdokumentation](https://support.plesk.com/hc/en-us/articles/12387688119831-How-SSL-It-extension-renews-certificates)
+beschrieben. Es wurde kein zusätzlicher Zertifikatsdienst installiert.
+
+Die bestehenden Browserabläufe können mit isolierten Browserkontexten gegen
+eine laufende Installation ausgeführt werden:
+
+```sh
+APP_URL=https://rezept-app.ccs-networks.de npm run test:browser
+```
+
+Ohne `APP_URL` starten sie wie bisher den lokalen XTend-Server. Erforderlich
+sind Node 24, die npm-Abhängigkeiten und Chromium; `CHROMIUM_PATH` kann einen
+vorhandenen Browser auswählen. Die Abläufe ändern ausschließlich den
+fiktiven Demohaushalt im jeweiligen temporären Browserprofil.

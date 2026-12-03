@@ -6,6 +6,13 @@ Fortgeschriebene Arbeitsfassung auf Grundlage der Projektdatei v0.4, der ursprü
 
 **Fortschreibung 03.12.2026.** Der Auftrag zur lauffähigen Demo konkretisiert D022/D023. Ein gepinnter XTend-0.9-Checkout, RMTX, Maraca App Services und PWA-Assist tragen den lokalen Produktkreislauf. Der Konzeptstand unten bleibt als Planungsgrundlage erhalten. Aktueller Implementierungsstand und Prüfergebnisse stehen im [Demobericht](demo.md).
 
+**Bereitstellung 03.12.2026.** Auf Nutzerauftrag ist die Demo als Dockercontainer
+auf dem bestehenden Server `ccs-networks.de` installiert. Plesk stellt Reverse
+Proxy und Let's-Encrypt-HTTPS für `rezept-app.ccs-networks.de` bereit. Build,
+Betrieb, Browserprüfung und verbleibende Produktgrenzen stehen im
+[Deploymentbericht](deployment.md). Die Hostingentscheidung gilt für diese
+Demo; M0.6 und die MVP-Freigabe bleiben offen.
+
 ## 01 · Produktvision
 
 Die Produktvision umfasst fünf Säulen: Wirtschaftlichkeit, Individualität, Nachhaltigkeit, Alltagsorganisation und Einkaufseffizienz. Der Produktkreislauf lautet Wünsche → Planen → Einkaufen → Kochen → Verwerten → Lernen. Zielmarkt für die Einkaufsdaten ist Deutschland. PWA als initiale Plattform, frische Lifestyle-Shell statt SaaS-/Dashboard-Ästhetik. Rezept-App ist ein Arbeitstitel, Piatto ausschließlich konzeptionelle Orientierung.
