@@ -4,6 +4,8 @@
 
 Fortgeschriebene Arbeitsfassung auf Grundlage der Projektdatei v0.4, der ursprünglichen Master-/UX-Prompts und der bestätigten Repository-/Codex-Übergabe. Die Projektdatei v0.4 bleibt als historischer Ursprung unverändert im ChatGPT-Projekt erhalten (einschließlich der dortigen Originalfassung v0.1); dieses Dokument ist die operative Repository-Fassung, keine byteidentische Kopie. Detailanforderungen der Originalprompts bleiben maßgeblich. Architekturentscheidungen sind Vorschläge, sofern nicht ausdrücklich bestätigt. Abgeleitete Spezifikationen: [Requirements](requirements.md), [Architecture](architecture.md), [Design](design-guidelines.md), [Roadmap](roadmap.md), [Testing](testing.md), [Codex Handoff](codex-handoff.md).
 
+**Fortschreibung 03.12.2026.** Der Auftrag zur lauffähigen Demo konkretisiert D022/D023. Ein gepinnter XTend-0.9-Checkout, RMTX, Maraca App Services und PWA-Assist tragen den lokalen Produktkreislauf. Der Konzeptstand unten bleibt als Planungsgrundlage erhalten. Aktueller Implementierungsstand und Prüfergebnisse stehen im [Demobericht](demo.md).
+
 ## 01 · Produktvision
 
 Die Produktvision umfasst fünf Säulen: Wirtschaftlichkeit, Individualität, Nachhaltigkeit, Alltagsorganisation und Einkaufseffizienz. Der Produktkreislauf lautet Wünsche → Planen → Einkaufen → Kochen → Verwerten → Lernen. Zielmarkt für die Einkaufsdaten ist Deutschland. PWA als initiale Plattform, frische Lifestyle-Shell statt SaaS-/Dashboard-Ästhetik. Rezept-App ist ein Arbeitstitel, Piatto ausschließlich konzeptionelle Orientierung.

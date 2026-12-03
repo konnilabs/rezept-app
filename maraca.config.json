@@ -1,0 +1,16 @@
+{
+  "schema": "xtend.maraca.project-config.v1",
+  "projectOptions": { "sourceSyntax": "rmtx", "rmtxSyntaxVersion": "8.0.0" },
+  "config": {
+    "schema": "xtend.maraca.build-config.v12",
+    "options": {
+      "source": "src/shell.rmtx", "out": "dist", "rmtxSyntaxVersion": "8.0.0",
+      "profile": "production", "orchestration": "strict", "kernel": "strict",
+      "kernelBootMode": "direct", "hydration": "strict", "validation": "off",
+      "transitions": "off", "lazy": false, "css": "external",
+      "cssProvider": "maraca-native", "cssInput": "src/ui/app.css",
+      "services": { "clientEntry": "src/services.ts", "strict": true, "targets": ["browser"] },
+      "pwa": { "enabled": true }
+    }
+  }
+}

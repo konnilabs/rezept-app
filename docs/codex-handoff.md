@@ -1,5 +1,7 @@
 # Codex Engineering Handoff · Rezept-App
 
+Die folgende Fassung dokumentiert den Planungsstand vom 02.12.2026. Umsetzung, Testabdeckung und offene Produktgates der ersten lauffähigen Version stehen im [Demobericht vom 03.12.2026](demo.md).
+
 Stand 02.12.2026. Ziel: Codex übernimmt die technische Evaluierung und Implementierung auf Grundlage der versionierten Produktspezifikation. Der Bootstrap enthält keine SDK-Dateien, App-Sourcen, Dependencies, Workflow-YAML, Infrastruktur oder Build-Konfiguration. Es wurde keine Codex-Session gestartet.
 
 ## Ausgangslage

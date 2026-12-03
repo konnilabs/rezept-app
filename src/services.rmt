@@ -1,0 +1,10 @@
+template rezapp.services {
+  datasource rezapp.shell from host rezapp.shell {
+    mode invoke
+    contract "rezapp.shell.v1"
+  }
+  datasource rezapp.kitchen from host rezapp.kitchen {
+    mode invoke
+    contract "rezapp.kitchen.v1"
+  }
+}

@@ -1,5 +1,7 @@
 # Design Guidelines · Rezept-App
 
+Die Demo verwendet die Konzeptfarben Creme `#F8F5ED`, Waldgrün `#263E30`, Salbei `#DCE7CE`, Honig `#F2CB71` und Terrakotta `#D98A6E`. Die fünf Navigationsbereiche folgen dem Working Document. [Responsive Shell und Prüfung](demo.md).
+
 Status: UX-Richtung aus Working Document, keine finalen Mockups, keine gemessenen Interaktionsziele. Piatto konzeptionell, nicht als Kopiervorlage; installierte Referenz-App nicht praktisch geprüft.
 
 ## Leitbild

@@ -1,5 +1,7 @@
 # Roadmap · Rezept-App
 
+Die folgende Fassung dokumentiert den Planungsstand vom 02.12.2026. Umsetzung, Testabdeckung und offene Produktgates der ersten lauffähigen Version stehen im [Demobericht vom 03.12.2026](demo.md).
+
 Stand 02.12.2026. Abgeleitet aus Working Document v0.4/v0.5. Keine Termine, Aufwandsschätzungen oder Verantwortlichen beschlossen. Der Dokumentations-Bootstrap ist eine Teilaufgabe von M0, kein abgeschlossenes Gesamtgate.
 
 | ID | Phase | Ziel / Abnahme | Status |
