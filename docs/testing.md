@@ -1,5 +1,7 @@
 # Testing · Rezept-App
 
+Die folgende Fassung dokumentiert den Planungsstand vom 02.12.2026. Umsetzung, Testabdeckung und offene Produktgates der ersten lauffähigen Version stehen im [Demobericht vom 03.12.2026](demo.md).
+
 Initiale Abnahmespezifikation T-001–T-052 aus Working Document v0.4, vollständig hier weitergeführt. Status aller Tests: **nicht ausgeführt**. Kein SDK, kein Build, keine Test-Runner-Konfiguration in diesem Bootstrap. G-001 ff. sind zusätzliche vorgeschlagene M0-Gates, nicht bestehende Testergebnisse.
 
 | ID | Akzeptanzfall |

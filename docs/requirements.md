@@ -1,5 +1,7 @@
 # Requirements · Rezept-App
 
+Die folgende Fassung dokumentiert den Planungsstand vom 02.12.2026. Umsetzung, Testabdeckung und offene Produktgates der ersten lauffähigen Version stehen im [Demobericht vom 03.12.2026](demo.md).
+
 Status: aus Working Document v0.4 abgeleiteter, fortgeschriebener Requirements-Index (v0.5). Gruppierte IDs sind neu und dienen dem Engineering-Tracking, keine Behauptung einer vollständigen atomaren Matrix aller Originalprompts. Bestätigte Produktanforderungen werden nicht durch die Release-Zuordnung gestrichen. Originalprompts ggf. ergänzend aus dem Projekt übernehmen. Alle Implementierungsstatus offen.
 
 | ID | Inhalt / Akzeptanzabsicht | Scope | Quelle / Tests |

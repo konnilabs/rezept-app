@@ -1,0 +1,29 @@
+{
+  "name": "rezapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit && xt rmt check src/shell.rmtx --project --source-syntax rmtx --rmtx-syntax-version 8.0.0",
+    "start": "npm run build && npm run serve",
+    "serve": "xt serve --root dist --port 4173",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "node --test tests/browser.mjs"
+  },
+  "dependencies": {
+    "@ccslabs/xtend": "https://codeload.github.com/konnilabs/xtend/tar.gz/b0427b80d5e6c2d1e604755daeb5a01c77b22efb"
+  },
+  "devDependencies": {
+    "@ccslabs/xtend-compiler": "file:node_modules/@ccslabs/xtend/tools",
+    "@types/node": "24.13.3",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.62.1",
+    "rollup": "4.60.4",
+    "terser": "5.51.3",
+    "typescript": "5.9.3"
+  }
+}

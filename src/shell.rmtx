@@ -1,0 +1,709 @@
+import { RMT, model, item, result } from '@ccslabs/xtend/rmt-language/rmtx';
+export default <RMT.Program id="rezapp">
+  <RMT.State id="view" type="object" initial={{
+    ready: false,
+    noMeals: false,
+    hasBudget: false,
+    conflict: false,
+    noCatalog: false,
+    favoriteOnly: false,
+    noItems: false,
+    buy: false,
+    undo: false,
+    onlyOpen: false,
+    pending: false,
+    allStorage: false,
+    noStock: false,
+    lunch: false,
+    dinner: false,
+    hasMove: false,
+    blocked: false,
+    canStart: false,
+    cooked: false,
+    canBook: false,
+    planned: false,
+    firstStep: false,
+    lastStep: false,
+    success: false,
+    nextTimer: 0,
+    rev: 0,
+    count: 0,
+    daysCount: 0,
+    span: 0,
+    persons: 0,
+    page: "",
+    title: "",
+    brand: "",
+    period: "",
+    dayTitle: "",
+    day: "",
+    start: "",
+    planMeta: "",
+    total: "",
+    weekValue: "",
+    budget: "",
+    conflictText: "",
+    progress: "",
+    pendingText: "",
+    query: "",
+    budgetInput: "",
+    moveSlot: "",
+    back: "",
+    detailHref: "",
+    photo: "",
+    description: "",
+    detailId: "",
+    slotId: "",
+    info: "",
+    detailCost: "",
+    declaration: "",
+    reason: "",
+    detailFav: "",
+    cookHref: "",
+    cookStep: "",
+    stepText: "",
+    prev: "",
+    next: "",
+    feedback: "",
+    nav: [{"id": "", "label": "", "icon": "", "href": "", "current": ""}],
+    days: [{"id": "", "label": "", "number": "", "href": "", "current": ""}],
+    meals: [{"id": "", "name": "", "meal": "", "recipe": "", "img": "", "href": "", "meta": "", "tag": "", "cost": "", "favorite": false, "heart": "", "lock": "", "locked": false, "cooked": false, "block": false, "reason": "", "edit": false, "canEdit": false}],
+    catalog: [{"id": "", "name": "", "img": "", "href": "", "meta": ""}],
+    items: [{"id": "", "name": "", "group": "", "unit": "", "first": false, "checked": false, "selectedQty": 0, "suggested": 0, "price": "", "amount": "", "need": ""}],
+    inventory: [{"id": "", "name": "", "storage": "", "amount": "", "expired": false, "date": "", "expiry": false, "lots": [{"id": "", "qty": 0, "label": ""}]}],
+    stores: [{"id": "", "href": "", "selected": ""}],
+    foodOptions: [{"id": "", "label": ""}],
+    targets: [{"id": "", "label": ""}],
+    recipeRows: [{"id": "", "name": "", "amount": "", "stock": "", "enough": false}],
+    steps: [{"id": "", "text": ""}],
+    timers: [{"id": "", "label": "", "time": ""}],
+    diets: [{"id": "", "label": "", "selected": false}],
+    allergens: [{"id": "", "label": "", "selected": false}],
+    devices: [{"id": "", "label": "", "selected": false}],
+    excludes: [{"id": "", "label": "", "selected": false}]
+  }} />
+  <RMT.Import path="./services.rmt" />
+  <RMT.Action id="shell.open">
+    <RMT.Input name="route" type="object" />
+    <RMT.Effect kind="fetch" sourceKind="datasource" source="rezapp.shell" />
+    <RMT.ResultHandler phase="success" kind="reduce" state="view" value={result} />
+  </RMT.Action>
+  <RMT.Action id="shell.change">
+    <RMT.Input name="route" type="object" />
+    <RMT.Input name="command" type="object" />
+    <RMT.Effect kind="fetch" sourceKind="datasource" source="rezapp.kitchen" />
+    <RMT.ResultHandler phase="success" kind="reduce" state="view" value={result} />
+  </RMT.Action>
+  <RMT.Surface id="kitchen" component="div">
+    <RMT.Lane name="visible"><RMT.Mount target="kitchen" /><RMT.Hydrate target="kitchen" /></RMT.Lane>
+    <RMT.View>
+      <RMT.When test={model.view.ready}>
+        <RMT.Element tag="header" attributes={{'class': "masthead"}}>
+          <RMT.Element tag="div" attributes={{'class': "top-inner"}}>
+            <RMT.Element tag="a" attributes={{href: "#start", 'class': "brand"}}>
+              <RMT.Element tag="img" attributes={{src: "./logo.svg", alt: "", width: "43", height: "43"}} />
+              <RMT.Element tag="span"><RMT.Text value={model.view.brand} /></RMT.Element>
+            </RMT.Element>
+            <RMT.Element tag="nav" attributes={{'aria-label': "Hauptnavigation", 'class': "tabs"}}>
+              <RMT.Repeat from={model.view.nav} keyBy={item.id}>
+                <RMT.Element tag="a" attributes={{href: item.href, 'aria-current': item.current}}>
+                  <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': item.icon, 'aria-hidden': "true"}} />
+                  <RMT.Element tag="span"><RMT.Text value={item.label} /></RMT.Element>
+                </RMT.Element>
+              </RMT.Repeat>
+            </RMT.Element>
+          </RMT.Element>
+        </RMT.Element>
+        <RMT.Element tag="main" attributes={{id: "inhalt", tabindex: "-1", 'class': "page"}}>
+          <RMT.When test={model.view.page !== 'rezept' && model.view.page !== 'kochen'}>
+            <RMT.Element tag="header" attributes={{'class': "intro"}}>
+              <RMT.When test={model.view.page === 'planung'}>
+                <RMT.Element tag="a" attributes={{'class': "back", href: "#plan"}}>
+                  <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "back", 'aria-hidden': "true"}} />
+                  <RMT.Text value="Zum Wochenplan" />
+                </RMT.Element>
+              </RMT.When>
+              <RMT.Element tag="div" attributes={{'class': "head-flex"}}>
+                <RMT.Element tag="div">
+                  <RMT.When test={model.view.page === 'plan' || model.view.page === 'start'}>
+                    <RMT.Element tag="p" attributes={{'class': "eyebrow"}}><RMT.Text value={model.view.period} /></RMT.Element>
+                  </RMT.When>
+                  <RMT.Element tag="h1" attributes={{tabindex: "-1"}}><RMT.Text value={model.view.title} /></RMT.Element>
+                  <RMT.When test={model.view.page === 'planung'}>
+                    <RMT.Element tag="p"><RMT.Text value="Wähle Zeitraum, Mahlzeiten und Personen für deinen Plan." /></RMT.Element>
+                  </RMT.When>
+                  <RMT.When test={model.view.page === 'vorraete'}>
+                    <RMT.Element tag="p"><RMT.Text value="Deine Zutaten zu Hause, nach Lagerort sortiert." /></RMT.Element>
+                  </RMT.When>
+                  <RMT.When test={model.view.page === 'einkauf'}>
+                    <RMT.Element tag="p"><RMT.Text value={model.view.period} /></RMT.Element>
+                  </RMT.When>
+                  <RMT.When test={model.view.page === 'profil'}>
+                    <RMT.Element tag="p"><RMT.Text value="Mit diesen Vorgaben plant deine Demoküche." /></RMT.Element>
+                  </RMT.When>
+                </RMT.Element>
+                <RMT.When test={model.view.page === 'plan'}>
+                  <RMT.Element tag="a" attributes={{'class': "button primary", href: "#planung"}}>
+                    <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "calendar", 'aria-hidden': "true"}} />
+                    <RMT.Text value="Plan erstellen" />
+                  </RMT.Element>
+                </RMT.When>
+                <RMT.When test={model.view.page === 'start'}>
+                  <RMT.Element tag="a" attributes={{'class': "button primary", href: "#plan"}}>
+                    <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "calendar", 'aria-hidden': "true"}} />
+                    <RMT.Text value="Wochenplan öffnen" />
+                  </RMT.Element>
+                </RMT.When>
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.conflict}>
+            <RMT.Element tag="div" attributes={{'class': "warning", role: "alert"}}>
+              <RMT.Element tag="strong"><RMT.Text value="Profilkonflikt im Plan" /></RMT.Element>
+              <RMT.Element tag="p"><RMT.Text value={model.view.conflictText} /></RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'plan'}>
+            <RMT.Element tag="nav" attributes={{'class': "days", 'aria-label': "Plantag wählen"}}>
+              <RMT.Repeat from={model.view.days} keyBy={item.id}>
+                <RMT.Element tag="a" attributes={{href: item.href, 'aria-current': item.current}}>
+                  <RMT.Element tag="small"><RMT.Text value={item.label} /></RMT.Element>
+                  <RMT.Element tag="strong"><RMT.Text value={item.number} /></RMT.Element>
+                </RMT.Element>
+              </RMT.Repeat>
+            </RMT.Element>
+            <RMT.When test={model.view.hasMove}>
+              <RMT.Element tag="section" attributes={{'class': "panel"}}>
+                <RMT.Element tag="h2"><RMT.Text value="Mahlzeit verschieben" /></RMT.Element>
+                <RMT.Element tag="form" attributes={{'data-form': "move", 'data-slot': model.view.moveSlot, 'class': "stack-form"}}>
+                  <RMT.Element tag="label" attributes={{'class': "field"}}>
+                    <RMT.Text value="Die beiden Mahlzeiten tauschen" />
+                    <RMT.Element tag="select" attributes={{name: "to", required: true}}>
+                      <RMT.Repeat from={model.view.targets} keyBy={item.id}>
+                        <RMT.Element tag="option" attributes={{value: item.id}}><RMT.Text value={item.label} /></RMT.Element>
+                      </RMT.Repeat>
+                    </RMT.Element>
+                  </RMT.Element>
+                  <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}>
+                    <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "swap", 'aria-hidden': "true"}} />
+                    <RMT.Text value="Plätze tauschen" />
+                  </RMT.Element>
+                </RMT.Element>
+              </RMT.Element>
+            </RMT.When>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'plan' || model.view.page === 'start'}>
+            <RMT.Element tag="div" attributes={{'class': "workspace-grid"}}>
+              <RMT.Element tag="section" attributes={{'class': "day-section"}}>
+                <RMT.Element tag="h2" attributes={{'class': "day-title"}}><RMT.Text value={model.view.dayTitle} /></RMT.Element>
+                <RMT.When test={model.view.noMeals}>
+                  <RMT.Element tag="p" attributes={{'class': "empty"}}><RMT.Text value="Für diesen Tag ist keine Mahlzeit eingeplant." /></RMT.Element>
+                </RMT.When>
+                <RMT.Element tag="div" attributes={{'class': "meal-grid"}}>
+                  <RMT.Repeat from={model.view.meals} keyBy={item.id}>
+                    <RMT.Element tag="article" attributes={{'class': "recipe-card"}}>
+                      <RMT.Element tag="div" attributes={{'class': "photo"}}>
+                        <RMT.Element tag="a" attributes={{href: item.href, tabindex: "-1", 'aria-hidden': "true", 'class': "photo-link"}}>
+                          <RMT.Element tag="img" attributes={{src: item.img, alt: item.name, width: "768", height: "512"}} />
+                        </RMT.Element>
+                        <RMT.Element tag="button" attributes={{type: "button", 'class': "heart", 'aria-label': item.heart, 'aria-pressed': item.favorite ? 'true' : 'false', 'data-action': "favorite", 'data-recipe': item.recipe}}>
+                          <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "heart", 'aria-hidden': "true"}} />
+                        </RMT.Element>
+                      </RMT.Element>
+                      <RMT.Element tag="div" attributes={{'class': "card-copy"}}>
+                        <RMT.Element tag="div" attributes={{'class': "card-labels"}}>
+                          <RMT.Element tag="span" attributes={{'class': "meal-label", 'data-meal': item.meal}}><RMT.Text value={item.meal} /></RMT.Element>
+                          <RMT.Element tag="span" attributes={{'class': "diet"}}><RMT.Text value={item.tag} /></RMT.Element>
+                        </RMT.Element>
+                        <RMT.Element tag="h3">
+                          <RMT.Element tag="a" attributes={{'class': "recipe-title", href: item.href}}><RMT.Text value={item.name} /></RMT.Element>
+                        </RMT.Element>
+                        <RMT.Element tag="p" attributes={{'class': "meta"}}><RMT.Text value={item.meta} /></RMT.Element>
+                        <RMT.Element tag="p" attributes={{'class': "ingredient-price"}}><RMT.Text value={item.cost} /></RMT.Element>
+                        <RMT.When test={item.block}>
+                          <RMT.Element tag="p" attributes={{'class': "warning"}}><RMT.Text value={item.reason} /></RMT.Element>
+                        </RMT.When>
+                        <RMT.When test={item.cooked}>
+                          <RMT.Element tag="strong" attributes={{'class': "state-label"}}><RMT.Text value="Gekocht" /></RMT.Element>
+                        </RMT.When>
+                        <RMT.When test={item.locked}>
+                          <RMT.Element tag="strong" attributes={{'class': "state-label"}}><RMT.Text value="Fixiert" /></RMT.Element>
+                        </RMT.When>
+                        <RMT.When test={item.edit}>
+                          <RMT.Element tag="div" attributes={{'class': "card-actions"}}>
+                            <RMT.When test={item.canEdit}>
+                              <RMT.Element tag="button" attributes={{'class': "swap", type: "button", 'data-action': "swap", 'data-slot': item.id}}>
+                                <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "swap", 'aria-hidden': "true"}} />
+                                <RMT.Text value="Tauschen" />
+                              </RMT.Element>
+                            </RMT.When>
+                            <RMT.Element tag="details" attributes={{'class': "menu"}}>
+                              <RMT.Element tag="summary" attributes={{'aria-label': "Weitere Planaktionen"}}>
+                                <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "more", 'aria-hidden': "true"}} />
+                              </RMT.Element>
+                              <RMT.Element tag="div" attributes={{'class': "menu-items"}}>
+                                <RMT.Element tag="button" attributes={{'class': "menu-item", type: "button", 'data-action': "lock", 'data-slot': item.id}}><RMT.Text value={item.lock} /></RMT.Element>
+                                <RMT.When test={item.canEdit}>
+                                  <RMT.Element tag="a" attributes={{'class': "menu-item", href: '#plan?mode=move&slot=' + item.id}}><RMT.Text value="Verschieben" /></RMT.Element>
+                                  <RMT.Element tag="button" attributes={{'class': "menu-item", type: "button", 'data-action': "remove", 'data-slot': item.id}}><RMT.Text value="Entfernen" /></RMT.Element>
+                                </RMT.When>
+                              </RMT.Element>
+                            </RMT.Element>
+                          </RMT.Element>
+                        </RMT.When>
+                      </RMT.Element>
+                    </RMT.Element>
+                  </RMT.Repeat>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="aside" attributes={{'class': "shopping-aside"}}>
+                <RMT.Element tag="div" attributes={{'class': "aside-icon"}}>
+                  <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "bag", 'aria-hidden': "true"}} />
+                </RMT.Element>
+                <RMT.Element tag="h2"><RMT.Text value="Einkauf für den Plan" /></RMT.Element>
+                <RMT.Element tag="p" attributes={{'class': "muted"}}><RMT.Text value="Geschätzter Packungspreis" /></RMT.Element>
+                <RMT.Element tag="strong" attributes={{'class': "large-price"}}><RMT.Text value={model.view.total} /></RMT.Element>
+                <RMT.Element tag="p"><RMT.Text value="Vorhandene Zutaten sind abgezogen." /></RMT.Element>
+                <RMT.When test={model.view.hasBudget}>
+                  <RMT.Element tag="p" attributes={{'class': "budget-note"}}><RMT.Text value={model.view.budget} /></RMT.Element>
+                </RMT.When>
+                <RMT.Element tag="a" attributes={{'class': "button primary", href: "#einkauf"}}>
+                  <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "bag", 'aria-hidden': "true"}} />
+                  <RMT.Text value="Einkaufsliste öffnen" />
+                </RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "aside-foot"}}>
+                  <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "layers", 'aria-hidden': "true"}} />
+                  <RMT.Element tag="small"><RMT.Text value={model.view.planMeta} /></RMT.Element>
+                </RMT.Element>
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'start'}>
+            <RMT.Element tag="section" attributes={{'class': "catalog"}}>
+              <RMT.Element tag="div" attributes={{'class': "section-head"}}>
+                <RMT.Element tag="h2"><RMT.Text value="Rezepte entdecken" /></RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "chips"}}>
+                  <RMT.Element tag="a" attributes={{'class': "pill", href: "#start", 'aria-pressed': model.view.favoriteOnly ? 'false' : 'true'}}><RMT.Text value="Alle" /></RMT.Element>
+                  <RMT.Element tag="a" attributes={{'class': "pill", href: "#start?filter=favoriten", 'aria-pressed': model.view.favoriteOnly ? 'true' : 'false'}}>
+                    <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "heart", 'aria-hidden': "true"}} />
+                    <RMT.Text value="Favoriten" />
+                  </RMT.Element>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.When test={model.view.noCatalog}>
+                <RMT.Element tag="p" attributes={{'class': "empty"}}><RMT.Text value="Hier sind noch keine passenden Rezepte hinterlegt." /></RMT.Element>
+              </RMT.When>
+              <RMT.Element tag="div" attributes={{'class': "discover-grid"}}>
+                <RMT.Repeat from={model.view.catalog} keyBy={item.id}>
+                  <RMT.Element tag="a" attributes={{href: item.href, 'class': "discover-card"}}>
+                    <RMT.Element tag="img" attributes={{src: item.img, alt: "", width: "400", height: "260"}} />
+                    <RMT.Element tag="div">
+                      <RMT.Element tag="h3"><RMT.Text value={item.name} /></RMT.Element>
+                      <RMT.Element tag="small"><RMT.Text value={item.meta} /></RMT.Element>
+                    </RMT.Element>
+                  </RMT.Element>
+                </RMT.Repeat>
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'planung'}>
+            <RMT.Element tag="form" attributes={{'data-form': "plan", 'class': "panel stack-form form-width"}}>
+              <RMT.Element tag="div" attributes={{'class': "form-grid"}}>
+                <RMT.Element tag="label" attributes={{'class': "field"}}>
+                  <RMT.Text value="Startdatum" />
+                  <RMT.Element tag="input" attributes={{name: "start", type: "date", required: true}} properties={{value: model.view.start}} />
+                </RMT.Element>
+                <RMT.Element tag="label" attributes={{'class': "field"}}>
+                  <RMT.Text value="Zeitraum" />
+                  <RMT.Element tag="select" attributes={{name: "days"}}>
+                    <RMT.Element tag="option" attributes={{value: "3"}} properties={{selected: model.view.span === 3}}><RMT.Text value="3 Tage" /></RMT.Element>
+                    <RMT.Element tag="option" attributes={{value: "7"}} properties={{selected: model.view.span === 7}}><RMT.Text value="7 Tage" /></RMT.Element>
+                  </RMT.Element>
+                </RMT.Element>
+                <RMT.Element tag="label" attributes={{'class': "field"}}>
+                  <RMT.Text value="Personen pro Mahlzeit" />
+                  <RMT.Element tag="input" attributes={{name: "people", type: "number", min: "1", max: "8", required: true}} properties={{value: model.view.persons}} />
+                </RMT.Element>
+                <RMT.Element tag="label" attributes={{'class': "field"}}>
+                  <RMT.Text value="Budget in Euro (optional)" />
+                  <RMT.Element tag="input" attributes={{name: "budget", type: "number", min: "0", max: "10000", step: "0.01"}} properties={{value: model.view.budgetInput}} />
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="fieldset">
+                <RMT.Element tag="legend"><RMT.Text value="Mahlzeiten" /></RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "choices"}}>
+                  <RMT.Element tag="label" attributes={{'class': "choice"}}>
+                    <RMT.Element tag="input" attributes={{name: "meals", type: "checkbox", value: "Mittagessen"}} properties={{checked: model.view.lunch}} />
+                    <RMT.Text value="Mittagessen" />
+                  </RMT.Element>
+                  <RMT.Element tag="label" attributes={{'class': "choice"}}>
+                    <RMT.Element tag="input" attributes={{name: "meals", type: "checkbox", value: "Abendessen"}} properties={{checked: model.view.dinner}} />
+                    <RMT.Text value="Abendessen" />
+                  </RMT.Element>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}>
+                <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "spark", 'aria-hidden': "true"}} />
+                <RMT.Text value="Wochenplan generieren" />
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'einkauf'}>
+            <RMT.Element tag="div" attributes={{'class': "workspace-grid"}}>
+              <RMT.Element tag="section" attributes={{'class': "panel"}}>
+                <RMT.Element tag="div" attributes={{'class': "section-head"}}>
+                  <RMT.Element tag="h2"><RMT.Text value="Einkaufsmodus" /></RMT.Element>
+                  <RMT.Element tag="span" attributes={{'class': "pill passive"}}><RMT.Text value={model.view.progress} /></RMT.Element>
+                </RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "actions"}}>
+                  <RMT.When test={model.view.onlyOpen}>
+                    <RMT.Element tag="a" attributes={{'class': "button quiet", href: "#einkauf"}}><RMT.Text value="Alle anzeigen" /></RMT.Element>
+                  </RMT.When>
+                  <RMT.When test={!model.view.onlyOpen}>
+                    <RMT.Element tag="a" attributes={{'class': "button quiet", href: "#einkauf?mode=offen"}}><RMT.Text value="Markierte ausblenden" /></RMT.Element>
+                  </RMT.When>
+                  <RMT.Element tag="button" attributes={{'class': "button quiet", type: "button", 'data-action': "undo"}} properties={{disabled: !model.view.undo}}>
+                    <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "undo", 'aria-hidden': "true"}} />
+                    <RMT.Text value="Häkchen zurücknehmen" />
+                  </RMT.Element>
+                </RMT.Element>
+                <RMT.When test={model.view.noItems}>
+                  <RMT.Element tag="p" attributes={{'class': "empty"}}><RMT.Text value="Keine offenen Positionen in dieser Ansicht." /></RMT.Element>
+                </RMT.When>
+                <RMT.Element tag="ul" attributes={{'class': "rows"}}>
+                  <RMT.Repeat from={model.view.items} keyBy={item.id}>
+                    <RMT.Element tag="li" attributes={{'class': "shopping-row"}}>
+                      <RMT.When test={item.first}>
+                        <RMT.Element tag="h3" attributes={{'class': "shop-group"}}><RMT.Text value={item.group} /></RMT.Element>
+                      </RMT.When>
+                      <RMT.Element tag="div" attributes={{'class': "shop-line"}}>
+                        <RMT.Element tag="button" attributes={{type: "button", 'class': "tick", 'aria-label': 'Einkaufsstatus ' + item.name, 'aria-pressed': item.checked ? 'true' : 'false', 'data-action': "check", 'data-food': item.id, 'data-qty': item.checked ? 0 : item.suggested}}>
+                          <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "check", 'aria-hidden': "true"}} />
+                        </RMT.Element>
+                        <RMT.Element tag="div" attributes={{'class': "row-name"}}>
+                          <RMT.Element tag="strong"><RMT.Text value={item.name} /></RMT.Element>
+                          <RMT.Element tag="span"><RMT.Text value={item.amount} /></RMT.Element>
+                        </RMT.Element>
+                        <RMT.Element tag="span" attributes={{'class': "row-price"}}><RMT.Text value={item.price} /></RMT.Element>
+                      </RMT.Element>
+                      <RMT.Element tag="details" attributes={{'class': "disclosure"}}>
+                        <RMT.Element tag="summary"><RMT.Text value="Menge anpassen" /></RMT.Element>
+                        <RMT.Element tag="p"><RMT.Text value={item.need} /></RMT.Element>
+                        <RMT.Element tag="form" attributes={{'data-form': "check", 'data-food': item.id, 'class': "inline-form"}}>
+                          <RMT.Element tag="label" attributes={{'class': "field"}}>
+                            <RMT.Text value={'Tatsächliche Menge (' + item.unit + ')'} />
+                            <RMT.Element tag="input" attributes={{name: "qty", type: "number", min: "0.5", max: "100000", step: "0.5", required: true}} properties={{value: item.selectedQty}} />
+                          </RMT.Element>
+                          <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}><RMT.Text value="Menge markieren" /></RMT.Element>
+                        </RMT.Element>
+                      </RMT.Element>
+                    </RMT.Element>
+                  </RMT.Repeat>
+                </RMT.Element>
+                <RMT.Element tag="details" attributes={{'class': "disclosure"}}>
+                  <RMT.Element tag="summary"><RMT.Text value="Position hinzufügen" /></RMT.Element>
+                  <RMT.Element tag="form" attributes={{'data-form': "manual", 'class': "stack-form"}}>
+                    <RMT.Element tag="label" attributes={{'class': "field"}}>
+                      <RMT.Text value="Lebensmittel und Einheit" />
+                      <RMT.Element tag="select" attributes={{name: "food"}}>
+                        <RMT.Repeat from={model.view.foodOptions} keyBy={item.id}>
+                          <RMT.Element tag="option" attributes={{value: item.id}}><RMT.Text value={item.label} /></RMT.Element>
+                        </RMT.Repeat>
+                      </RMT.Element>
+                    </RMT.Element>
+                    <RMT.Element tag="label" attributes={{'class': "field"}}>
+                      <RMT.Text value="Menge in der angegebenen Einheit" />
+                      <RMT.Element tag="input" attributes={{name: "qty", type: "number", min: "0.5", max: "100000", step: "0.5", required: true}} />
+                    </RMT.Element>
+                    <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}>
+                      <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "plus", 'aria-hidden': "true"}} />
+                      <RMT.Text value="Zur Liste hinzufügen" />
+                    </RMT.Element>
+                  </RMT.Element>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="aside" attributes={{'class': "shopping-aside"}}>
+                <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "bag", 'aria-hidden': "true"}} />
+                <RMT.Element tag="h2"><RMT.Text value="Dein Einkauf" /></RMT.Element>
+                <RMT.Element tag="p"><RMT.Text value="Geschätzter Packungspreis" /></RMT.Element>
+                <RMT.Element tag="strong" attributes={{'class': "large-price"}}><RMT.Text value={model.view.total} /></RMT.Element>
+                <RMT.Element tag="p"><RMT.Text value="Zutatenwert des Plans" /></RMT.Element>
+                <RMT.Element tag="strong"><RMT.Text value={model.view.weekValue} /></RMT.Element>
+                <RMT.When test={model.view.hasBudget}>
+                  <RMT.Element tag="p" attributes={{'class': "budget-note"}}><RMT.Text value={model.view.budget} /></RMT.Element>
+                </RMT.When>
+                <RMT.Element tag="p"><RMT.Text value="Markierte Mengen werden erst mit der Kaufbestätigung in den Vorrat gebucht. Ist-Preise sind unbekannt." /></RMT.Element>
+                <RMT.Element tag="button" attributes={{'class': "button primary", type: "button", 'data-action': "buy"}} properties={{disabled: !model.view.buy}}>
+                  <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "check", 'aria-hidden': "true"}} />
+                  <RMT.Text value="Kauf bestätigen" />
+                </RMT.Element>
+                <RMT.When test={model.view.pending}>
+                  <RMT.Element tag="small" attributes={{'class': "aside-foot"}}><RMT.Text value={model.view.pendingText} /></RMT.Element>
+                </RMT.When>
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'vorraete'}>
+            <RMT.Element tag="div" attributes={{'class': "workspace-grid"}}>
+              <RMT.Element tag="section" attributes={{'class': "panel"}}>
+                <RMT.Element tag="form" attributes={{'data-form': "search", 'class': "inline-form"}}>
+                  <RMT.Element tag="label" attributes={{'class': "field"}}>
+                    <RMT.Text value="Vorrat durchsuchen" />
+                    <RMT.Element tag="input" attributes={{name: "q", type: "search", placeholder: "Zutat suchen …"}} properties={{value: model.view.query}} />
+                  </RMT.Element>
+                  <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}>
+                    <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "search", 'aria-hidden': "true"}} />
+                    <RMT.Text value="Suchen" />
+                  </RMT.Element>
+                </RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "chips"}}>
+                  <RMT.Element tag="a" attributes={{'class': "pill", href: "#vorraete", 'aria-pressed': model.view.allStorage ? 'true' : 'false'}}><RMT.Text value="Alle" /></RMT.Element>
+                  <RMT.Repeat from={model.view.stores} keyBy={item.id}>
+                    <RMT.Element tag="a" attributes={{'class': "pill", href: item.href, 'aria-pressed': item.selected}}><RMT.Text value={item.id} /></RMT.Element>
+                  </RMT.Repeat>
+                </RMT.Element>
+                <RMT.When test={model.view.noStock}>
+                  <RMT.Element tag="p" attributes={{'class': "empty"}}><RMT.Text value="Für diese Auswahl gibt es keinen Bestand." /></RMT.Element>
+                </RMT.When>
+                <RMT.Element tag="ul" attributes={{'class': "rows"}}>
+                  <RMT.Repeat from={model.view.inventory} keyBy={item.id}>
+                    <RMT.Element tag="li" attributes={{'class': "pantry-line"}}>
+                      <RMT.Element tag="div" attributes={{'class': "row-name"}}>
+                        <RMT.Element tag="small" attributes={{'class': "category"}}><RMT.Text value={item.storage} /></RMT.Element>
+                        <RMT.Element tag="strong"><RMT.Text value={item.name} /></RMT.Element>
+                        <RMT.When test={item.expiry}>
+                          <RMT.Element tag="small"><RMT.Text value={item.date} /></RMT.Element>
+                        </RMT.When>
+                        <RMT.When test={item.expired}>
+                          <RMT.Element tag="small" attributes={{'class': "warning"}}><RMT.Text value="Abgelaufene Charge gesperrt." /></RMT.Element>
+                        </RMT.When>
+                      </RMT.Element>
+                      <RMT.Element tag="strong"><RMT.Text value={item.amount} /></RMT.Element>
+                      <RMT.Element tag="details" attributes={{'class': "disclosure"}}>
+                        <RMT.Element tag="summary"><RMT.Text value="Chargen korrigieren" /></RMT.Element>
+                        <RMT.Repeat from={item.lots} keyBy={item.id}>
+                          <RMT.Element tag="form" attributes={{'data-form': "adjust", 'data-lot': item.id, 'class': "inline-form"}}>
+                            <RMT.Element tag="label" attributes={{'class': "field"}}>
+                              <RMT.Text value={item.label} />
+                              <RMT.Element tag="input" attributes={{name: "qty", type: "number", min: "0", max: "100000", step: "0.5", required: true}} properties={{value: item.qty}} />
+                            </RMT.Element>
+                            <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}><RMT.Text value="Bestand speichern" /></RMT.Element>
+                          </RMT.Element>
+                        </RMT.Repeat>
+                      </RMT.Element>
+                    </RMT.Element>
+                  </RMT.Repeat>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="section" attributes={{'class': "panel"}}>
+                <RMT.Element tag="h2"><RMT.Text value="Zutat hinzufügen" /></RMT.Element>
+                <RMT.Element tag="form" attributes={{'data-form': "stock", 'class': "stack-form"}}>
+                  <RMT.Element tag="label" attributes={{'class': "field"}}>
+                    <RMT.Text value="Lebensmittel und Einheit" />
+                    <RMT.Element tag="select" attributes={{name: "food"}}>
+                      <RMT.Repeat from={model.view.foodOptions} keyBy={item.id}>
+                        <RMT.Element tag="option" attributes={{value: item.id}}><RMT.Text value={item.label} /></RMT.Element>
+                      </RMT.Repeat>
+                    </RMT.Element>
+                  </RMT.Element>
+                  <RMT.Element tag="label" attributes={{'class': "field"}}>
+                    <RMT.Text value="Menge in der angegebenen Einheit" />
+                    <RMT.Element tag="input" attributes={{name: "qty", type: "number", min: "0.5", max: "100000", step: "0.5", required: true}} />
+                  </RMT.Element>
+                  <RMT.Element tag="label" attributes={{'class': "field"}}>
+                    <RMT.Text value="Verbrauchsdatum (falls angegeben)" />
+                    <RMT.Element tag="input" attributes={{name: "useBy", type: "date"}} />
+                  </RMT.Element>
+                  <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}>
+                    <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "plus", 'aria-hidden': "true"}} />
+                    <RMT.Text value="Bestand ergänzen" />
+                  </RMT.Element>
+                </RMT.Element>
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'profil'}>
+            <RMT.Element tag="form" attributes={{'data-form': "profile", 'class': "panel stack-form form-width"}}>
+              <RMT.Element tag="label" attributes={{'class': "field"}}>
+                <RMT.Text value="Ernährungsform" />
+                <RMT.Element tag="select" attributes={{name: "diet"}}>
+                  <RMT.Repeat from={model.view.diets} keyBy={item.id}>
+                    <RMT.Element tag="option" attributes={{value: item.id}} properties={{selected: item.selected}}><RMT.Text value={item.label} /></RMT.Element>
+                  </RMT.Repeat>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="fieldset">
+                <RMT.Element tag="legend"><RMT.Text value="Allergien im Demoprofil" /></RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "choices"}}>
+                  <RMT.Repeat from={model.view.allergens} keyBy={item.id}>
+                    <RMT.Element tag="label" attributes={{'class': "choice"}}>
+                      <RMT.Element tag="input" attributes={{name: "allergen", type: "checkbox", value: item.id}} properties={{checked: item.selected}} />
+                      <RMT.Text value={item.label} />
+                    </RMT.Element>
+                  </RMT.Repeat>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="fieldset">
+                <RMT.Element tag="legend"><RMT.Text value="Harte Zutatenausschlüsse" /></RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "choices"}}>
+                  <RMT.Repeat from={model.view.excludes} keyBy={item.id}>
+                    <RMT.Element tag="label" attributes={{'class': "choice"}}>
+                      <RMT.Element tag="input" attributes={{name: "exclude", type: "checkbox", value: item.id}} properties={{checked: item.selected}} />
+                      <RMT.Text value={item.label} />
+                    </RMT.Element>
+                  </RMT.Repeat>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="fieldset">
+                <RMT.Element tag="legend"><RMT.Text value="Verfügbare Küchengeräte" /></RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "choices"}}>
+                  <RMT.Repeat from={model.view.devices} keyBy={item.id}>
+                    <RMT.Element tag="label" attributes={{'class': "choice"}}>
+                      <RMT.Element tag="input" attributes={{name: "device", type: "checkbox", value: item.id}} properties={{checked: item.selected}} />
+                      <RMT.Text value={item.label} />
+                    </RMT.Element>
+                  </RMT.Repeat>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.Element tag="p" attributes={{'class': "notice"}}><RMT.Text value="Fiktives Profil für dieses Gerät. Die Demo prüft Gluten und Milcheiweiß anhand ihres Beispielkatalogs. Für echte Produkte gilt die Deklaration auf der Packung." /></RMT.Element>
+              <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}>
+                <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "check", 'aria-hidden': "true"}} />
+                <RMT.Text value="Profil speichern" />
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'rezept'}>
+            <RMT.Element tag="article">
+              <RMT.Element tag="a" attributes={{'class': "back", href: model.view.back}}>
+                <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "back", 'aria-hidden': "true"}} />
+                <RMT.Text value="Zur Übersicht" />
+              </RMT.Element>
+              <RMT.Element tag="div" attributes={{'class': "recipe-hero"}}>
+                <RMT.Element tag="figure" attributes={{'class': "hero-photo"}}>
+                  <RMT.Element tag="img" attributes={{src: model.view.photo, alt: model.view.title, width: "768", height: "512"}} />
+                  <RMT.Element tag="figcaption"><RMT.Text value="KI-generiertes Rezeptbild" /></RMT.Element>
+                </RMT.Element>
+                <RMT.Element tag="div" attributes={{'class': "detail-heading"}}>
+                  <RMT.Element tag="h1" attributes={{tabindex: "-1"}}><RMT.Text value={model.view.title} /></RMT.Element>
+                  <RMT.Element tag="p"><RMT.Text value={model.view.description} /></RMT.Element>
+                  <RMT.Element tag="p" attributes={{'class': "meta"}}><RMT.Text value={model.view.info} /></RMT.Element>
+                  <RMT.Element tag="p" attributes={{'class': "ingredient-price"}}><RMT.Text value={model.view.detailCost} /></RMT.Element>
+                  <RMT.Element tag="button" attributes={{'class': "button quiet", type: "button", 'data-action': "favorite", 'data-recipe': model.view.detailId}}>
+                    <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "heart", 'aria-hidden': "true"}} />
+                    <RMT.Text value={model.view.detailFav} />
+                  </RMT.Element>
+                  <RMT.When test={model.view.canStart}>
+                    <RMT.Element tag="a" attributes={{'class': "button primary", href: model.view.cookHref}}>
+                      <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "pot", 'aria-hidden': "true"}} />
+                      <RMT.Text value="Kochmodus öffnen" />
+                    </RMT.Element>
+                  </RMT.When>
+                  <RMT.When test={model.view.cooked}>
+                    <RMT.Element tag="strong" attributes={{'class': "state-label"}}><RMT.Text value="Bereits gekocht" /></RMT.Element>
+                  </RMT.When>
+                </RMT.Element>
+              </RMT.Element>
+              <RMT.When test={model.view.blocked}>
+                <RMT.Element tag="p" attributes={{'class': "warning"}}><RMT.Text value={'Für dein Profil gesperrt · ' + model.view.reason} /></RMT.Element>
+              </RMT.When>
+              <RMT.Element tag="div" attributes={{'class': "detail-grid"}}>
+                <RMT.Element tag="section" attributes={{'class': "panel"}}>
+                  <RMT.Element tag="h2"><RMT.Text value="Zutaten" /></RMT.Element>
+                  <RMT.Element tag="ul" attributes={{'class': "rows"}}>
+                    <RMT.Repeat from={model.view.recipeRows} keyBy={item.id}>
+                      <RMT.Element tag="li" attributes={{'class': "ingredient-line"}}>
+                        <RMT.Element tag="strong"><RMT.Text value={item.name} /></RMT.Element>
+                        <RMT.Element tag="span"><RMT.Text value={item.amount} /></RMT.Element>
+                        <RMT.Element tag="small" attributes={{'data-enough': item.enough ? 'true' : 'false'}}><RMT.Text value={item.stock} /></RMT.Element>
+                      </RMT.Element>
+                    </RMT.Repeat>
+                  </RMT.Element>
+                  <RMT.Element tag="p" attributes={{'class': "notice"}}><RMT.Text value={'Allergene laut Demodaten: ' + model.view.declaration} /></RMT.Element>
+                  <RMT.Element tag="p" attributes={{'class': "muted"}}><RMT.Text value="Nährwerte und Aufbewahrungsdaten sind für diese Demo unbekannt." /></RMT.Element>
+                </RMT.Element>
+                <RMT.Element tag="section" attributes={{'class': "panel"}}>
+                  <RMT.Element tag="h2"><RMT.Text value="Zubereitung" /></RMT.Element>
+                  <RMT.Element tag="ol" attributes={{'class': "steps"}}>
+                    <RMT.Repeat from={model.view.steps} keyBy={item.id}>
+                      <RMT.Element tag="li"><RMT.Text value={item.text} /></RMT.Element>
+                    </RMT.Repeat>
+                  </RMT.Element>
+                </RMT.Element>
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.When test={model.view.page === 'kochen'}>
+            <RMT.Element tag="section">
+              <RMT.Element tag="a" attributes={{'class': "back", href: model.view.detailHref}}>
+                <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "back", 'aria-hidden': "true"}} />
+                <RMT.Text value="Zum Rezept" />
+              </RMT.Element>
+              <RMT.Element tag="div" attributes={{'class': "panel cook-panel"}}>
+                <RMT.Element tag="p" attributes={{'class': "eyebrow"}}><RMT.Text value={model.view.stepText} /></RMT.Element>
+                <RMT.Element tag="h1" attributes={{tabindex: "-1"}}><RMT.Text value={model.view.title} /></RMT.Element>
+                <RMT.Element tag="p" attributes={{'class': "cook-text"}}><RMT.Text value={model.view.cookStep} /></RMT.Element>
+                <RMT.When test={model.view.blocked}>
+                  <RMT.Element tag="p" attributes={{'class': "warning"}}><RMT.Text value={'Gesperrt · ' + model.view.reason} /></RMT.Element>
+                </RMT.When>
+                <RMT.Element tag="div" attributes={{'class': "actions"}}>
+                  <RMT.When test={!model.view.firstStep}>
+                    <RMT.Element tag="a" attributes={{'class': "button quiet", href: model.view.prev}}>
+                      <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "back", 'aria-hidden': "true"}} />
+                      <RMT.Text value="Zurück" />
+                    </RMT.Element>
+                  </RMT.When>
+                  <RMT.When test={!model.view.lastStep}>
+                    <RMT.Element tag="a" attributes={{'class': "button primary", href: model.view.next}}>
+                      <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "arrow", 'aria-hidden': "true"}} />
+                      <RMT.Text value="Nächster Schritt" />
+                    </RMT.Element>
+                  </RMT.When>
+                  <RMT.When test={model.view.lastStep && model.view.planned && !model.view.cooked}>
+                    <RMT.Element tag="button" attributes={{'class': "button primary", type: "button", 'data-action': "cook", 'data-slot': model.view.slotId}} properties={{disabled: !model.view.canBook}}>
+                      <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "check", 'aria-hidden': "true"}} />
+                      <RMT.Text value="Kochen bestätigen" />
+                    </RMT.Element>
+                  </RMT.When>
+                  <RMT.When test={model.view.lastStep && !model.view.planned}>
+                    <RMT.Element tag="a" attributes={{'class': "button primary", href: model.view.detailHref}}>
+                      <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "check", 'aria-hidden': "true"}} />
+                      <RMT.Text value="Rezept abschließen" />
+                    </RMT.Element>
+                  </RMT.When>
+                </RMT.Element>
+                <RMT.When test={model.view.lastStep && model.view.planned && !model.view.canBook && !model.view.cooked}>
+                  <RMT.Element tag="p" attributes={{'class': "warning"}}><RMT.Text value="Kochabschluss gesperrt. Bitte Profil und verfügbaren Vorrat prüfen." /></RMT.Element>
+                </RMT.When>
+                <RMT.When test={model.view.cooked}>
+                  <RMT.Element tag="p" attributes={{'class': "state-label"}}><RMT.Text value="Verbrauch bereits gebucht." /></RMT.Element>
+                </RMT.When>
+                <RMT.Element tag="section" attributes={{'class': "panel"}}>
+                  <RMT.Element tag="h2"><RMT.Text value="Küchentimer" /></RMT.Element>
+                  <RMT.Element tag="form" attributes={{'data-form': "timerStart", 'data-recipe': model.view.detailId, 'class': "inline-form"}}>
+                    <RMT.Element tag="label" attributes={{'class': "field"}}>
+                      <RMT.Text value="Minuten" />
+                      <RMT.Element tag="input" attributes={{name: "minutes", type: "number", min: "1", max: "240", required: true, value: "5"}} />
+                    </RMT.Element>
+                    <RMT.Element tag="button" attributes={{type: "submit", 'class': "button primary"}}><RMT.Text value="Timer starten" /></RMT.Element>
+                  </RMT.Element>
+                  <RMT.Repeat from={model.view.timers} keyBy={item.id}>
+                    <RMT.Element tag="div" attributes={{'class': "timer-line"}}>
+                      <RMT.Element tag="strong"><RMT.Text value={item.label} /></RMT.Element>
+                      <RMT.Element tag="span"><RMT.Text value={item.time} /></RMT.Element>
+                      <RMT.Element tag="button" attributes={{'class': "button quiet", type: "button", 'data-action': "timerStop", 'data-timer': item.id}}><RMT.Text value="Beenden" /></RMT.Element>
+                    </RMT.Element>
+                  </RMT.Repeat>
+                  <RMT.Element tag="small"><RMT.Text value="Timer bleiben beim Neuladen erhalten. Der Hinweis erscheint in der geöffneten App." /></RMT.Element>
+                </RMT.Element>
+              </RMT.Element>
+            </RMT.Element>
+          </RMT.When>
+          <RMT.Element tag="footer" attributes={{'class': "footnote"}}>
+            <RMT.Element tag="span" attributes={{'class': "ico", 'data-icon': "leaf", 'aria-hidden': "true"}} />
+            <RMT.Text value="Demoküche · Beispieldaten und Preisschätzungen" />
+          </RMT.Element>
+        </RMT.Element>
+      </RMT.When>
+    </RMT.View>
+  </RMT.Surface>
+</RMT.Program>;

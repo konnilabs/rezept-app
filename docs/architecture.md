@@ -1,5 +1,7 @@
 # Architecture · Rezept-App
 
+Die folgende Fassung dokumentiert den Planungsstand vom 02.12.2026. Umsetzung, Testabdeckung und offene Produktgates der ersten lauffähigen Version stehen im [Demobericht vom 03.12.2026](demo.md).
+
 Status: Architekturhypothese / Engineering-Handoff, keine bestätigte Runtime. D001, D011, D019–D023 beachten. [ADR-0001](adr/0001-xtend-baseline.md) enthält den vorgesehenen SDK-Freeze.
 
 ## 1. Systemgrenzen und Architekturtreiber
