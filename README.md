@@ -37,6 +37,7 @@ npm run test:browser
 Für ein vorhandenes Chromium kann `CHROMIUM_PATH` auf dessen ausführbare Datei zeigen. Der Browsertest startet den XTend-Server auf einem freien lokalen Port.
 
 - [Demoarchitektur, Daten und Testnachweise](docs/demo.md)
+- [Docker-Betrieb und Plesk-Reverse-Proxy](docs/deployment.md)
 - [SDK-Freeze und Patchregister](docs/adr/0001-xtend-baseline.md)
 - [Projektregeln](AGENTS.md) und [Working Document](docs/working-document.md)
 - [Requirements](docs/requirements.md), [Architektur](docs/architecture.md) und [Design](docs/design-guidelines.md)

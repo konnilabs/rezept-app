@@ -3,29 +3,30 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import readline from 'node:readline';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { product } from '../src/product.ts';
 import { chromium } from 'playwright-core';
 
-let server, browser, origin;
+let server, origin;
 before(async () => {
-  server = spawn(
-    process.execPath,
-    ['node_modules/@ccslabs/xtend/xtend-builder/bin/xt', 'serve', '--root', 'dist', '--port', '0'],
-    { stdio: ['ignore', 'pipe', 'inherit'] }
-  );
-  const lines = readline.createInterface({ input: server.stdout });
-  for await (const line of lines) {
-    origin = line.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-    if (origin) break;
+  origin = process.env.APP_URL?.replace(/\/$/, '');
+  if (!origin) {
+    server = spawn(
+      process.execPath,
+      ['node_modules/@ccslabs/xtend/xtend-builder/bin/xt', 'serve', '--root', 'dist', '--port', '0'],
+      { stdio: ['ignore', 'pipe', 'inherit'] }
+    );
+    const lines = readline.createInterface({ input: server.stdout });
+    for await (const line of lines) {
+      origin = line.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+      if (origin) break;
+    }
   }
-  assert.ok(origin, 'XTend-Server gestartet');
-  browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH || undefined,
-    headless: true
-  });
+  assert.ok(origin, 'App-URL verfügbar');
 });
 after(async () => {
-  await browser?.close();
   if (server && server.exitCode === null) {
     const closed = once(server, 'exit');
     server.kill();
@@ -34,14 +35,24 @@ after(async () => {
 });
 
 async function fixture(t, width = 390, height = 844) {
-  const context = await browser.newContext({ viewport: { width, height }, locale: 'de-DE' });
+  // Chromium rejects PWA installation in off-the-record browser contexts.
+  // A fresh temporary profile keeps tests isolated and tests real installability.
+  const profile = await mkdtemp(join(tmpdir(), 'rezapp-browser-'));
+  let context;
   const errors = [];
-  context.on('page', (p) => p.on('pageerror', (err) => errors.push(err.message)));
-  const page = await context.newPage();
   t.after(async () => {
-    await context.close();
+    await context?.close();
+    await rm(profile, { recursive: true, force: true });
     assert.deepEqual(errors, []);
   });
+  context = await chromium.launchPersistentContext(profile, {
+    executablePath: process.env.CHROMIUM_PATH || undefined,
+    headless: true,
+    viewport: { width, height },
+    locale: 'de-DE'
+  });
+  context.on('page', (p) => p.on('pageerror', (err) => errors.push(err.message)));
+  const page = await context.newPage();
   await page.goto(origin + '/');
   await page.getByRole('heading', { name: 'Dein Wochenplan', exact: true }).waitFor();
   return { context, page };
